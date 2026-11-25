@@ -59,6 +59,19 @@ When something misbehaves there is exactly one file to open.
 - Leader is Space. DECIDED.
 - Clipboard is the system clipboard (`unnamedplus`). DECIDED.
 
+### 1.3 Look of the buffer
+
+DECIDED, implemented 2026-11-26:
+- Hybrid line numbers (`number` + `relativenumber`), so the cursor line shows its real number.
+- `cursorline` on; no `wrap`; `scrolloff` 10, `sidescrolloff` 8.
+- `signcolumn` always on, so git and diagnostic signs never shift text.
+- `cmdheight` 0 and one global statusline (`laststatus` 3) to maximize vertical space.
+- Rounded borders on every float (`winborder`).
+- Popup menu capped at 10 rows with slight transparency (`pumheight` 10, `pumblend` 10).
+- Matching brackets flash briefly (`showmatch`, `matchtime` 2).
+- `title` on, so the terminal tab shows the file name.
+- Diagonal `╱` fill in empty diff areas (`fillchars` `diff`).
+
 ---
 
 ## 2. Editing behavior
@@ -84,9 +97,9 @@ Try it: format a JSONC file and confirm no trailing-comma conflict appears. Pend
 ### 2.3 Search
 
 - `ignorecase` + `smartcase`. DECIDED. All-lowercase patterns match any case; one uppercase letter makes it case-sensitive.
-- PROPOSED: the picker's live grep follows the same rule (ripgrep `--smart-case`), so `/` search and project grep agree.
+- PROPOSED: the picker's live grep follows the same rule (ripgrep `--smart-case`), so `/` search and project grep agree. Deferred to step 4, where the picker is chosen; no picker exists yet.
 
-Try it: search a test buffer for a lowercase and a mixed-case pattern; confirm the picker grep behaves the same.
+Try it: search a test buffer for a lowercase and a mixed-case pattern; confirm the picker grep behaves the same. Buffer half checked 2026-11-26: `hello` matched the lowercase line, `Hello` the mixed line, `HELLO` the uppercase line. Picker half pending step 4.
 
 ### 2.4 Undo
 
