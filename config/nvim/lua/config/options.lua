@@ -45,6 +45,13 @@ vim.opt.updatetime = 300
 vim.opt.timeoutlen = 500
 vim.opt.ttimeoutlen = 0
 
+-- Splits and folds (step 1.5): syntax folds exist but start fully open.
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+
 -- Personal indent default; project rules override these per buffer (2.1).
 vim.opt.expandtab = false
 vim.opt.tabstop = 4

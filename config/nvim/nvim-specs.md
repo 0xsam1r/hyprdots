@@ -82,6 +82,13 @@ DECIDED, implemented 2026-11-26:
 - `swapfile` and `writebackup` off; `undofile` on with `undodir` at `~/.cache/nvim/undodir` (created at startup), so undo survives closing a file and no swap files get in the way.
 - Timing: `updatetime` 300, `timeoutlen` 500, `ttimeoutlen` 0 — quicker `CursorHold` and no sequence lag.
 
+### 1.5 Splits and folds
+
+DECIDED, implemented 2026-11-26:
+- New splits open below and to the right (`splitbelow`, `splitright`).
+- Folds come from Treesitter (`foldmethod` `expr`, `foldexpr` `v:lua.vim.treesitter.foldexpr()`) with `foldlevel` 99: everything starts unfolded, and `zc`/`zo` still close and open syntax folds.
+- Treesitter parsers land in step 8.6; until then `foldexpr` yields no folds. Step 2.5 may add LSP folding where a server provides useful ranges.
+
 ---
 
 ## 2. Editing behavior
