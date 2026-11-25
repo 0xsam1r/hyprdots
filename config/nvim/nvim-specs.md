@@ -72,6 +72,16 @@ DECIDED, implemented 2026-11-26:
 - `title` on, so the terminal tab shows the file name.
 - Diagonal `╱` fill in empty diff areas (`fillchars` `diff`).
 
+### 1.4 Search, files, undo
+
+DECIDED, implemented 2026-11-26:
+- `ignorecase` + `smartcase` are on (shared with 2.3; set once in `options.lua`): case-insensitive until a capital letter is typed.
+- `path` includes `**`, so `:find` reaches subfolders.
+- `:` completion: `wildmode` `longest:full,full`; `wildignore` skips `*/node_modules/*`, `*.o`, `*.obj`, `*.pyc`, `*.class`, `*.jar`.
+
+- `swapfile` and `writebackup` off; `undofile` on with `undodir` at `~/.cache/nvim/undodir` (created at startup), so undo survives closing a file and no swap files get in the way.
+- Timing: `updatetime` 300, `timeoutlen` 500, `ttimeoutlen` 0 — quicker `CursorHold` and no sequence lag.
+
 ---
 
 ## 2. Editing behavior

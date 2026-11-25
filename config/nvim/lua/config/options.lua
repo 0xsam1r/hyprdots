@@ -21,6 +21,30 @@ vim.opt.matchtime = 2
 vim.opt.title = true
 vim.opt.fillchars:append({ diff = "╱" })
 
+-- Search paths, completion, and undo (step 1.4).
+vim.opt.path:append("**")
+vim.opt.wildmode = "longest:full,full"
+vim.opt.wildignore:append({
+  "*/node_modules/*",
+  "*.o",
+  "*.obj",
+  "*.pyc",
+  "*.class",
+  "*.jar",
+})
+vim.opt.swapfile = false
+vim.opt.writebackup = false
+
+-- Undo files stay outside the config repo so closing a file doesn't lose history.
+local undodir = vim.fn.expand("~/.cache/nvim/undodir")
+vim.fn.mkdir(undodir, "p")
+vim.opt.undofile = true
+vim.opt.undodir = undodir
+
+vim.opt.updatetime = 300
+vim.opt.timeoutlen = 500
+vim.opt.ttimeoutlen = 0
+
 -- Personal indent default; project rules override these per buffer (2.1).
 vim.opt.expandtab = false
 vim.opt.tabstop = 4
