@@ -68,16 +68,18 @@ When something misbehaves there is exactly one file to open.
 - Personal default: real Tab characters, width 4 (`expandtab` off, `tabstop`/`shiftwidth` 4). DECIDED.
 - Project rules win. DECIDED. If a project defines its own style (`.editorconfig`, Prettier config, formatter config), that style overrides the personal default inside the project. Editing one line in a work project must not reformat the whole file.
 - Auto-indent on paste and on leaving Insert mode. DECIDED. Scope and safeguards (DECIDED): adjusts leading whitespace of the touched lines only, never reindents the whole buffer on InsertLeave, never rewrites indentation inside string literals, preserves cursor position and undo steps.
-- Full formatting runs on save only. DECIDED. Not on InsertLeave. PROPOSED: a per-buffer toggle suspends format-on-save when needed.
+- Full formatting runs on save only. DECIDED. Not on InsertLeave. DECIDED: a per-buffer toggle (`:FormatToggle`, later `<leader>uf`) suspends format-on-save when needed.
 - The layers stay separate: indent autocmds handle whitespace, format-on-save handles the whole file, diagnostics are read-only. Reason: the old setup had formatting firing from several places and fighting a JSON linter.
 
-### 2.2 Formatting layer (PROPOSED, with VERIFY)
+### 2.2 Formatting layer (DECIDED, VERIFY deferred to step 8)
 
 - One formatting coordinator (conform.nvim), one formatter per filetype, all rules in a single table.
 - JSON and JSONC: formatted by the JSON language server, not Prettier. Reason: Prettier once added a trailing comma the JSON server then rejected.
 - Web languages (TS/JS/Vue/HTML/CSS/Markdown/YAML): prettierd. Lua: stylua. Bash: shfmt. Python: ruff format. Dart: the Dart language server.
 
-Try it: format a JSONC file and confirm no trailing-comma conflict appears.
+Configured 2026-11-26: conform.nvim is installed by `vim.pack` and its lockfile is tracked in this repo. The formatter binaries (prettierd, stylua, shfmt, ruff, jsonls) are not installed yet; they arrive in step 8. Format-on-save skips buffers where `:FormatToggle` is on.
+
+Try it: format a JSONC file and confirm no trailing-comma conflict appears. Pending: jsonls is required and lands in step 8.
 
 ### 2.3 Search
 
