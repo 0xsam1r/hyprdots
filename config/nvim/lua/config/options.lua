@@ -34,3 +34,31 @@ vim.opt.matchtime = 2
 
 vim.opt.title = true
 vim.opt.fillchars:append({ diff = "╱" })
+
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+
+vim.opt.path:append("**")
+
+vim.opt.wildmode = "longest:full,full"
+vim.opt.wildignore:append({
+  "*/node_modules/*",
+  "*.o",
+  "*.obj",
+  "*.pyc",
+  "*.class",
+  "*.jar",
+  "*.dll",
+})
+
+vim.opt.swapfile = true
+vim.opt.writebackup = true
+
+vim.opt.undofile = true
+local undodir = vim.fn.expand("~/.cache/nvim/undodir")
+vim.fn.mkdir(undodir, "p")
+vim.opt.undodir = undodir
+
+vim.opt.updatetime = 300
+vim.opt.timeoutlen = 500
+vim.opt.ttimeoutlen = 0
