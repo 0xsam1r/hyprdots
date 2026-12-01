@@ -89,3 +89,26 @@ Neovim 0.12's experimental **ui2** handles messages. It's turned on at the end o
 [tiny-cmdline.nvim](https://github.com/rachartier/tiny-cmdline.nvim?ref=devas.life) shows the `:` command line as a floating box, centered left to right, **20%** from the top. It's set up in `plugins/ui.lua`.
 
 - With `cmdheight` 0, the command line needs somewhere to appear, and near the top is where the eyes already are.
+
+### 1.7 Autocmds
+
+- Yanked text flashes briefly.
+- Only the active window shows the cursorline.
+
+### 1.8 Core keymaps
+
+| Keys                                  | Action                                                       | Notes                                               |
+| ------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
+| `x`                                   | Deletes without copying                                      |                                                     |
+| `<leader>d`, `<leader>c`, `<leader>p` | Delete, change, and paste without touching the yank register | The yanked text stays safe while editing around it. |
+| `dw`                                  | Deletes the word backwards without copying                   |                                                     |
+| `+` / `-`                             | Increment and decrement numbers                              |                                                     |
+| `<C-a>`                               | Selects all                                                  |                                                     |
+| `tt`                                  | Opens a new tab                                              |                                                     |
+| `Tab` / `Shift-Tab`                   | Cycle tabs                                                   |                                                     |
+| `ss` / `sv`                           | Split                                                        | Short, home-row window control.                     |
+| `sh` `sj` `sk` `sl`                   | Move between windows                                         | Short, home-row window control.                     |
+
+### 1.9 Close hidden buffers
+
+- `<leader>bd` closes every hidden buffer, except unsaved ones.
