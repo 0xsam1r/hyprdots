@@ -112,3 +112,10 @@ Neovim 0.12's experimental **ui2** handles messages. It's turned on at the end o
 ### 1.9 Close hidden buffers
 
 - `<leader>bd` closes every hidden buffer, except unsaved ones.
+
+## 2. Look & feel
+
+### 2.1 Colorscheme
+
+- [solarized-osaka](https://github.com/craftzdog/solarized-osaka.nvim?ref=devas.life), `vivid` style, **transparent** background.
+  - 
