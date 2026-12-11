@@ -1,34 +1,48 @@
-local keymap = vim.keymap
-local opts = { noremap = true, silent = true }
+local map = vim.keymap.set
 
-keymap.set("n", "x", '"_x')
+-- Delete without copying
+map({ "n", "x" }, "x", '"_x', { desc = "Delete char (no yank)" })
+map("n", "dw", 'vb"_d', { desc = "Delete word backwards (no yank)" })
 
-keymap.set("n", "<leader>d", '"_d')
-keymap.set("v", "<leader>d", '"_d')
-keymap.set("n", "<leader>c", '"_c')
-keymap.set("v", "<leader>c", '"_c')
-keymap.set("n", "<leader>p", '"0p')
-keymap.set("v", "<leader>p", '"0p')
+-- Keep the yank register safe
+map({ "n", "x" }, "<leader>d", '"_d', { desc = "Delete (no yank)" })
+map({ "n", "x" }, "<leader>c", '"_c', { desc = "Change (no yank)" })
+map("x", "<leader>p", '"_dP', { desc = "Paste (keep yank)" })
+map("n", "<leader>p", '"0p', { desc = "Paste last yank" })
 
-keymap.set("n", "dw", 'vb"_d')
+-- Numbers
+map("n", "+", "<C-a>", { desc = "Increment" })
+map("n", "-", "<C-x>", { desc = "Decrement" })
 
-keymap.set("n", "+", "<C-a>")
-keymap.set("n", "-", "<C-x>")
+-- Select all
+map("n", "<C-a>", "ggVG", { desc = "Select all" })
 
-keymap.set("n", "<C-a>", "gg<S-v>G")
+-- Tabs
+map("n", "tt", "<Cmd>tabnew<CR>", { desc = "New tab" })
+map("n", "<Tab>", "<Cmd>tabnext<CR>", { desc = "Next tab" })
+map("n", "<S-Tab>", "<Cmd>tabprevious<CR>", { desc = "Previous tab" })
 
-keymap.set("n", "tt", ":tabedit<CR>", opts)
-keymap.set("n", "<tab>", ":tabnext<CR>", opts)
-keymap.set("n", "<s-tab>", ":tabprev<CR>", opts)
+-- Windows
+map("n", "ss", "<Cmd>split<CR>", { desc = "Split horizontally" })
+map("n", "sv", "<Cmd>vsplit<CR>", { desc = "Split vertically" })
+map("n", "sh", "<C-w>h", { desc = "Window left" })
+map("n", "sj", "<C-w>j", { desc = "Window down" })
+map("n", "sk", "<C-w>k", { desc = "Window up" })
+map("n", "sl", "<C-w>l", { desc = "Window right" })
 
-keymap.set("n", "ss", ":split<CR>", opts)
-keymap.set("n", "sv", ":vsplit<CR>", opts)
+-- Close hidden buffers (unsaved ones stay)
+map("n", "<leader>bd", function()
+	util.editor.close_hidden_buffers()
+end, { desc = "Close hidden buffers" })
 
-keymap.set("n", "sh", "<C-w>h", opts)
-keymap.set("n", "sj", "<C-w>j", opts)
-keymap.set("n", "sk", "<C-w>k", opts)
-keymap.set("n", "sl", "<C-w>l", opts)
+-- Restart
+map("n", "ZR", "<Cmd>restart<CR>", { desc = "Restart Neovim" })
+vim.keymap.set("n", "<leader>rr", "<cmd>ReloadConfig<cr>", { desc = "Reload config" })
 
-keymap.set("n", "<leader>bd", function()
-  util.editor.delete_hidden_buffers()
-end, { desc = "Delete hidden buffers" })
+-- Insert mode: move by words and path segments
+map("i", "<M-Right>", function()
+	util.editor.word_move(1)
+end, { desc = "Next word / segment" })
+map("i", "<M-Left>", function()
+	util.editor.word_move(-1)
+end, { desc = "Previous word / segment" })

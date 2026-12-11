@@ -1,109 +1,79 @@
+local o = vim.opt
+
+-- Leader
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-vim.opt.mouse = ""
-vim.opt.clipboard = "unnamedplus"
+-- Basics
+o.mouse = ""
+o.clipboard = "unnamedplus"
+o.tabstop = 4
+o.shiftwidth = 4
+o.softtabstop = 4
+o.expandtab = true
+o.smartindent = true
+o.iskeyword:append("-")
 
-vim.opt.tabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.softtabstop = 4
-vim.opt.expandtab = true
-vim.opt.smartindent = true
+-- Look of the buffer
+o.number = true
+o.relativenumber = true
+o.cursorline = true
+o.wrap = false
+o.scrolloff = 10
+o.sidescrolloff = 15
+o.signcolumn = "yes"
+o.cmdheight = 0
+o.laststatus = 3
+o.winborder = "rounded"
+o.pumheight = 10
+o.pumblend = 10
+o.showmatch = true
+o.matchtime = 2
+o.title = true
+o.fillchars:append({ diff = "╱" })
 
-vim.opt.iskeyword:append("-")
-
-vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.cursorline = true
-vim.opt.wrap = false
-vim.opt.scrolloff = 10
-vim.opt.sidescrolloff = 15
-
-vim.opt.signcolumn = "yes"
-
-vim.opt.cmdheight = 0
-vim.opt.laststatus = 3
-
-vim.opt.winborder = "rounded"
-
-vim.opt.pumheight = 10
-vim.opt.pumblend = 10
-
-vim.opt.showmatch = true
-vim.opt.matchtime = 2
-
-vim.opt.title = true
-vim.opt.fillchars:append({ diff = "╱" })
-
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-
-vim.opt.path:append("**")
-
-vim.opt.wildmode = "longest:full,full"
-vim.opt.wildignore:append({
-  "*/node_modules/*",
-  "*.o",
-  "*.obj",
-  "*.pyc",
-  "*.class",
-  "*.jar",
-  "*.dll",
-})
-
-vim.opt.swapfile = true
-vim.opt.writebackup = true
-
-vim.opt.undofile = true
+-- Search, files, undo
+o.ignorecase = true
+o.smartcase = true
+o.path:append("**")
+o.wildmode = "longest:full,full"
+o.wildignore:append({ "*/node_modules/*", "*.o", "*.obj", "*.pyc", "*.class", "*.jar", "*.dll" })
+o.swapfile = true
+o.writebackup = true
+o.backup = false
+o.undofile = true
 local undodir = vim.fn.expand("~/.cache/nvim/undodir")
 vim.fn.mkdir(undodir, "p")
-vim.opt.undodir = undodir
+o.undodir = undodir
+o.updatetime = 300
+o.timeoutlen = 500
+o.ttimeoutlen = 0
 
-vim.opt.updatetime = 300
-vim.opt.timeoutlen = 500
-vim.opt.ttimeoutlen = 0
+-- Splits and folds
+o.splitbelow = true
+o.splitright = true
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+o.foldlevel = 99
+o.foldlevelstart = 99
 
-vim.opt.splitbelow = true
-vim.opt.splitright = true
-
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "vim.treesitter.foldexpr()"
-vim.opt.foldlevel = 99
-
+-- Messages: experimental ui2 (Neovim 0.12)
 require("vim._core.ui2").enable({
-  enable = true,
-  msg = {
-    targets = {
-      [""] = "msg",
-      empty = "cmd",
-      bufwrite = "msg",
-      confirm = "cmd",
-      emsg = "pager",
-      echo = "msg",
-      echomsg = "msg",
-      echoerr = "pager",
-      completion = "cmd",
-      list_cmd = "pager",
-      lua_error = "pager",
-      lua_print = "msg",
-      progress = "pager",
-      rpc_error = "pager",
-      quickfix = "msg",
-      search_cmd = "cmd",
-      search_count = "cmd",
-      shell_cmd = "pager",
-      shell_err = "pager",
-      shell_out = "pager",
-      shell_ret = "msg",
-      undo = "msg",
-      verbose = "pager",
-      wildlist = "cmd",
-      wmsg = "msg",
-      typed_cmd = "cmd",
-    },
-    cmd = { height = 0.5 },
-    dialog = { height = 0.5 },
-    msg = { height = 0.3, timeout = 5000 },
-    pager = { height = 0.5 },
-  },
+	msg = {
+		target = "msg",
+		targets = {
+			default = "msg",
+			emsg = "pager",
+			-- these stay in the command line
+			search_count = "cmd",
+			search_cmd = "cmd",
+			wildlist = "cmd",
+			confirm = "cmd",
+			confirm_sub = "cmd",
+			-- output of a command I type stays in the command line, whatever its kind
+			typed_cmd = "cmd",
+		},
+		msg = { height = 0.5, timeout = 5000 },
+		pager = { height = 0.5 },
+	},
 })
