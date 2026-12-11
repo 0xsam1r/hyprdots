@@ -1,2 +1,4 @@
 /test/*
+/config/hypr/amdcard
+/config/hypr/intelcard
 *.zcompdump
