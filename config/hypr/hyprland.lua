@@ -95,7 +95,7 @@ hl.env("WLR_DRM_DEVICES,$HOME/.config/hypr/intelCard", "$HOME/.config/hypr/amdCa
 hl.config({
 	general = {
 		gaps_in = 15,
-		gaps_out = 25,
+		gaps_out = 7,
 		border_size = 2,
 
 		resize_on_border = false,
