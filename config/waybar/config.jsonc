@@ -1,225 +1,257 @@
+// ~/.config/waybar/config.jsonc
+// Built-in modules only. No scripts, no external files, nothing to install.
+// Every key here is documented in the Waybar man pages (waybar-*.5.scd).
+// Check `waybar --version` first: {windows} and window-rewrite need a recent
+// build; group drawers need 0.9.17+.
 {
-    // ── Terminal Waybar ──────────────────────────────────────────────
-    // Reload CSS automatically when style.css changes during development
-    "reload_style_on_change": true,
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 0,
+  "margin-top": 0,
+  "margin-bottom": 0,
+  "reload_style_on_change": true,
 
-    // Render above windows so it's never obscured
-    "layer": "top",
-    "position": "top",
+  "modules-left": ["group/left"],
+  "modules-center": ["group/center"],
+  "modules-right": ["group/right"],
 
-    // Compact height — feels like a status strip, not a panel
-    "height": 28,
-    "spacing": 0,
+  "group/left": {
+    "orientation": "inherit",
+    "modules": ["hyprland/workspaces", "hyprland/window"],
+  },
 
-    // ── Module Layout ──────────────────────────────────────────────────────────
-    // LEFT:   kernel tag · workspaces · active window title
-    // CENTER: clock
-    // RIGHT:  tray · audio · net · bt · cpu · mem · battery · lang
-    "modules-left": [
-        "custom/distro",
-        "hyprland/workspaces",
-        "hyprland/window"
+  "group/center": {
+    "orientation": "inherit",
+    "modules": ["idle_inhibitor", "clock"],
+  },
+
+  "group/right": {
+    "orientation": "inherit",
+    "modules": [
+      "pulseaudio",
+      "mpris",
+      "hyprland/language",
+      "group/sys",
+      "battery",
+      "group/status",
     ],
+  },
 
-    "modules-center": [
-        "clock"
-    ],
+  // Wi-Fi, sound and tray as one unit at the far right. The group carries the
+  // background, so an empty tray collapses inside it and the cluster stays.
+  "group/status": {
+    "orientation": "inherit",
+    "modules": ["tray", "bluetooth", "network"],
+  },
 
-    "modules-right": [
-        "tray",
-        "pulseaudio",
-        "network",
-        "bluetooth",
-        "cpu",
-        "memory",
-        "battery",
-        "hyprland/language"
-    ],
-
-    // ── LEFT MODULES ──────────────────────────────────────────────────────────
-
-    // Static distro badge — shows  with kernel version on hover
-    "custom/distro": {
-        "format": "󰣇",
-        "tooltip": true,
-        "exec": "echo $(uname -r | cut -d. -f1-2)",
-        "interval": 3600,
-        "on-click": "kitty --title 'btop' -e btop"
+  // The drawer: memory is the leader, the rest slide out on hover.
+  "group/sys": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 200,
+      "transition-left-to-right": false,
+      "reveal-delay": 100,
+      "children-class": "sys-child",
     },
+    "modules": ["memory", "temperature", "backlight", "disk"],
+  },
 
-    // Workspace dots — minimal circles, no text labels
-    "hyprland/workspaces": {
-        "on-click": "activate",
-        "on-scroll-up": "hyprctl dispatch workspace e+1",
-        "on-scroll-down": "hyprctl dispatch workspace e-1",
-        "format": "{icon}",
-        "format-icons": {
-            // Active workspace = filled circle, others = hollow
-            "default": "○",
-            "active": "●",
-            "urgent": "◉"
-        },
-        // Only show workspaces that are open (no phantom dots)
-        "persistent-workspaces": {}
+  // ---- left -------------------------------------------------------------
+  // Only workspaces that exist are drawn (Hyprland deletes empty ones), and
+  // each button carries the icons of the windows inside it.
+  "hyprland/workspaces": {
+    "format": "{name} {windows}",
+    "format-window-separator": "",
+    "window-rewrite-default": "",
+    "unique-icons": true,
+    "tooltip": true,
+    "tooltips": {
+      "default": "{name}: {windows}",
     },
-
-    // Active window title — truncated to keep bar clean
-    "hyprland/window": {
-        "format": "{}",
-        "max-length": 50,
-        "separate-outputs": true,
-        "rewrite": {
-            // Strip common suffixes for cleaner display
-            "(.*) — Mozilla Firefox": "󰈹 $1",
-            "(.*) - Neovim": " $1",
-            "(.*) - kitty": " $1",
-            "": "desktop"
-        }
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1",
+    "window-rewrite": {
+      "class<kitty>": "",
+      "class<Alacritty>": "",
+      "class<firefox>": "",
+      "class<code>": "",
+      "class<vscodium>": "",
+      "class<thunar>": "",
+      "class<obsidian>": "",
+      "class<Zettlr>": "",
+      "class<ghostwriter>": "",
+      "class<zathura>": "",
+      "class<mpv>": "",
+      "class<AnyDesk>": "",
     },
+  },
 
-    // ── CENTER MODULES ────────────────────────────────────────────────────────
-
-    // Clock — click to toggle between 12h and 24h
-    "clock": {
-        "format": "󰥔  {:%H:%M}",
-        "format-alt": "󰸗  {:%a %d %b · %I:%M %p}",
-        "tooltip-format": "<tt><small>{calendar}</small></tt>",
-        "calendar": {
-            "mode": "month",
-            "on-scroll": 1,
-            "format": {
-                "months":     "<span color='#93cee9'><b>{}</b></span>",
-                "days":       "<span color='#a8b5c8'><b>{}</b></span>",
-                "weeks":      "<span color='#6272a4'><b>W{}</b></span>",
-                "weekdays":   "<span color='#6e7e9b'><b>{}</b></span>",
-                "today":      "<span color='#93cee9' background='#1e2433'><b>{}</b></span>"
-            }
-        }
+  // Focused window: icon plus short app name, full title in the tooltip.
+  "hyprland/window": {
+    "format": "{}",
+    "max-length": 40,
+    "fallback": "",
+    "tooltip-format": "{title}",
+    "rewrite": {
+      ".*Mozilla Firefox.*": " Firefox",
+      ".*Visual Studio Code.*": " Code",
+      ".*VSCodium.*": " Codium",
+      ".*nvim.*": " nvim",
+      ".*lazygit.*": " lazygit",
+      ".*btop.*": " btop",
+      ".*cmus.*": " cmus",
+      ".*Thunar.*": " Thunar",
+      ".*Obsidian.*": " Obsidian",
+      ".*Zettlr.*": " Zettlr",
+      ".*ghostwriter.*": " Ghostwriter",
+      ".*zathura.*": " zathura",
+      ".*mpv.*": " mpv",
+      ".*kitty.*": " kitty",
     },
+  },
 
-    // ── RIGHT MODULES ─────────────────────────────────────────────────────────
-
-    // System tray — small icons, tight spacing
-    "tray": {
-        "icon-size": 13,
-        "spacing": 8,
-        "show-passive-items": true
+  // ---- centre -----------------------------------------------------------
+  // The sleep icon sits flush against the clock and shows whether sleep is
+  // blocked. SUPER+SHIFT+Z sends SIGRTMIN+8, which is the module's own
+  // documented toggle. A click toggles it too.
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": " ",
+      "deactivated": "󰒲 ",
     },
+    "signal": 8,
+    "tooltip": true,
+    "tooltip-format-activated": "Awake: idle lock and suspend are blocked. SUPER+SHIFT+Z to release.",
+    "tooltip-format-deactivated": "Normal sleep. SUPER+SHIFT+Z to block it.",
+  },
 
-    // Audio — click opens pavucontrol, scroll changes volume
-    "pulseaudio": {
-        "format": "{icon}  {volume}%",
-        "format-muted": "󰝟  muted",
-        "format-icons": {
-            "headphone": "󰋋",
-            "hands-free": "󰋎",
-            "headset": "󰋎",
-            "phone": "",
-            "portable": "",
-            "car": "󰄋",
-            // Low/mid/high speaker levels
-            "default": ["󰕿", "󰖀", "󰕾"]
-        },
-        "scroll-step": 3,
-        "on-click": "pavucontrol",
-        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "tooltip-format": "{desc}\nVolume: {volume}%\nSource: {source_volume}%"
+  "clock": {
+    "interval": 10,
+    "format": "{:%H:%M  %a %d %b}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+  },
+
+  // ---- right ------------------------------------------------------------
+  "mpris": {
+    "format": "{player_icon} {title}",
+    "title-len": 28,
+    "player-icons": {
+      "default": "",
+      "spotify": "",
+      "firefox": "",
     },
+    "tooltip-format": "{player}\n{title}\n{artist}",
+  },
 
-    // Network — compact wifi or ethernet readout
-    "network": {
-        "interval": 5,
-        "format-wifi": "󰤨  {essid}",
-        "format-ethernet": "󰀂  eth",
-        "format-disconnected": "󰤮  offline",
-        "format-linked": "󰤫  (no IP)",
-        "tooltip-format-wifi": "SSID: {essid}\nSignal: {signalStrength}%\nFreq: {frequency} GHz\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-        "tooltip-format-ethernet": "Interface: {ifname}\nIP: {ipaddr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-        "on-click": "kitty --title 'nmtui' -e nmtui"
+  // Volume: four rising bars, number in the tooltip. Wheel changes it.
+  // Vertical on purpose: the battery meter is horizontal, so they never read
+  // as the same widget.
+  "pulseaudio": {
+    "format": "{icon}",
+    "format-muted": "×",
+    "format-icons": {
+      "default": ["▁", "▂", "▃", "▄", "▅", "▆", "▇"],
     },
+    "scroll-step": 2,
+    "tooltip-format": "{volume}%  ·  {desc}",
+  },
 
-    // Bluetooth — compact, opens blueman on click
-    "bluetooth": {
-        "format": "󰂲",
-        "format-connected": "󰂱  {device_alias}",
-        "format-disabled": "󰂲",
-        "format-off": "󰂲",
-        "on-click": "blueman-manager",
-        "tooltip-format": "Bluetooth: {status}\n{controller_alias} [{controller_address}]",
-        "tooltip-format-connected": "Connected: {device_enumerate}\n\n{controller_alias} [{controller_address}]",
-        "tooltip-format-enumerate-connected": "  {device_alias} [{device_address}]",
-        "tooltip-format-enumerate-connected-battery": "  {device_alias} [{device_address}] — {device_battery_percentage}%"
+  // Wi-Fi: four signal arcs only. The rest lives in the tooltip.
+  "network": {
+    "interval": 10,
+    "family": "ipv4",
+    "max-length": 13,
+    "format-wifi": "{icon} {essid}",
+    "format-ethernet": "󰈀",
+    "format-linked": "󰈀",
+    "format-disconnected": "󰤭",
+    "format-disabled": "󰤭",
+    "format-icons": {
+      "wifi": ["󰤟", "󰤢", "󰤥", "󰤨"],
     },
+    "tooltip-format-wifi": "{essid}\n{signalStrength}%  {signaldBm}dBm  ·  {frequency} GHz\n{ipaddr}/{cidr}  ·  gw {gwaddr}",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}  ·  gw {gwaddr}",
+    "tooltip-format-disconnected": "no network",
+  },
 
-    // CPU — braille fill bar, fast polling
-    "cpu": {
-        "interval": 2,
-        "format": "󰘚  {icon}",
-        "tooltip-format": "CPU Usage: {usage}%\nFreq: {avg_frequency} GHz",
-        // 11-level braille fill — goes from empty to solid as load increases
-        "format-icons": [
-			"░░░░░░░░░░",
-			"█░░░░░░░░░",
-			"██░░░░░░░░",
-			"███░░░░░░░",
-			"████░░░░░░",
-			"█████░░░░░",
-			"██████░░░░",
-			"███████░░░",
-			"████████░░",
-			"█████████░",
-			"██████████"
-        ]
+  "bluetooth": {
+    "format-on": "󰂯",
+    "format-connected": "󰂱",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-no-controller": "󰂲",
+    "tooltip-format": "{controller_alias}  ·  {num_connections} connected",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+  },
+
+  // Keyboard layout. The empty-language key is the workaround for the open
+  // bug where an Arabic layout renders nothing (Waybar issue #4928).
+  "hyprland/language": {
+    "format": " {}",
+    "format-us": " EN",
+    "format-ar": " AR",
+    "format-ara": " AR",
+    "format-": " AR",
+    "tooltip": false,
+  },
+
+  // ---- drawer contents (all built-in) -----------------------------------
+  "memory": {
+    "interval": 15,
+    "format": "󰍛 {used:0.1f}G",
+    "tooltip-format": "{used:0.1f}G used of {total:0.1f}G  ·  {percentage}%",
+  },
+
+  "temperature": {
+    "interval": 15,
+    "format": "󰔏 {temperatureC}°C",
+    "critical-threshold": 85,
+    "warning-threshold": 75,
+    "tooltip-format": "{temperatureC}°C",
+  },
+
+  // Brightness as a circle that fills in five steps, never a number.
+  // Wheel changes it.
+  "backlight": {
+    "interval": 5,
+    "format": "{icon}",
+    "format-icons": ["○", "◔", "◑", "◕", "●"],
+    "scroll-step": 3,
+    "min-brightness": 5,
+    "tooltip-format": "{percent}%",
+  },
+
+  "disk": {
+    "interval": 300,
+    "format": "󰋊 {free}",
+    "path": "/",
+    "tooltip-format": "{used} used of {total} on {path}",
+  },
+
+  // ---- edge -------------------------------------------------------------
+  // Segmented battery: the block meter fills with the level, in any state.
+  // The charging pulse comes from style.css.
+  "battery": {
+    "interval": 20,
+    "states": {
+      "warning": 30,
+      "critical": 15,
     },
-
-    // Memory — same braille style as CPU for visual consistency
-    "memory": {
-        "interval": 5,
-        "format": "󰍛  {icon}",
-        "tooltip-format": "Used: {used} GiB / {total} GiB\nSwap: {swapUsed} GiB / {swapTotal} GiB",
-        "format-icons": [
-			"░░░░░░░░░░",
-			"█░░░░░░░░░",
-			"██░░░░░░░░",
-			"███░░░░░░░",
-			"████░░░░░░",
-			"█████░░░░░",
-			"██████░░░░",
-			"███████░░░",
-			"████████░░",
-			"█████████░",
-			"██████████"
-        ]
+    "format": "{icon} {capacity}%",
+    "format-icons": {
+      "default": ["▱▱▱▱▱", "▰▱▱▱▱", "▰▰▱▱▱", "▰▰▰▱▱", "▰▰▰▰▱", "▰▰▰▰▰"],
+      "charging": ["▱▱▱▱▱", "▰▱▱▱▱", "▰▰▱▱▱", "▰▰▰▱▱", "▰▰▰▰▱", "▰▰▰▰▰"],
     },
+    "tooltip-format": "{timeTo}  ·  {power}W",
+  },
 
-    // Battery — block-fill icons with charging indicator
-    "battery": {
-        "interval": 10,
-        "format": "{icon}  {capacity}%",
-        "format-charging": "󱐋  {capacity}%",
-        "format-plugged": "󰚥  {capacity}%",
-        "format-full": "󰁹  full",
-        "format-icons": [
-				"▱▱▱▱▱", 
-				"▰▱▱▱▱",
-				"▰▰▱▱▱", 
-				"▰▰▰▱▱", 
-				"▰▰▰▰▱", 
-				"▰▰▰▰▰"
-],
-        "states": {
-            "warning": 30,
-            "critical": 10
-        },
-        "tooltip-format": "{timeTo}\nPower draw: {power}W\nCycles: {cycles}"
-    },
-
-    // Keyboard language — minimal, just the layout code
-    "hyprland/language": {
-        "format": "󰌌  {}",
-        "format-en": "EN",
-        "format-ar": "AR",
-        "on-click": "hyprctl switchxkblayout all next",
-        "tooltip": false
-    }
+  // Empty tray collapses to its padding; GTK has no :empty selector.
+  "tray": {
+    "icon-size": 14,
+    "spacing": 6,
+    "show-passive-items": false,
+  },
 }

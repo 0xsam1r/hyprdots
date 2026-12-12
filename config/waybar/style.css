@@ -1,413 +1,304 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   Ghostpunk Terminal — Waybar Theme
-   Philosophy: ice-blue terminal readout on deep charcoal. information-first,
-   no decoration for its own sake. every pixel earns its place.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* ~/.config/waybar/style.css
+   One file. The palette is inline below, so there is no theme.css to import
+   and nothing for HyDE's theme switcher to overwrite.
 
-/* ── Color Palette ─────────────────────────────────────────────────────────
-   Built from existing #93cee9 ice-blue, extended into a full system.
-   ─────────────────────────────────────────────────────────────────────── */
-@define-color bg-base rgba(17, 22, 28, 0.98);
-/* bar background — deep void */
-@define-color bg-surface rgba(22, 28, 36, 0.95);
-/* module islands */
-@define-color bg-elevated rgba(30, 38, 50, 0.98);
-/* hover, active states */
-@define-color bg-overlay rgba(40, 50, 65, 1.0);
-/* tooltips, menus */
+   Palette: solarized-osaka, style = "vivid", vivid_brightness = 0.3.
+   These are the colorscheme's own values, computed from its colors.lua with
+   the same HSLuv brighten it applies, so the bar and nvim share one palette. */
 
-@define-color accent-ice #93cee9;
-/* your signature blue */
-@define-color accent-glow #b8e2f5;
-/* lighter for active */
-@define-color accent-dim #5a8fa8;
-/* dimmed blue for subtle */
+@define-color bg          #00141a; /* surface */
+@define-color bg_high     #002d38; /* lifted surface, tooltips */
+@define-color border      #073541;
 
-@define-color fg-primary #e6edf3;
-/* main text — soft white */
-@define-color fg-secondary #a7b3c2;
-/* labels, icons */
-@define-color fg-muted #748295;
-/* separators, borders */
+@define-color fg          #c2cece; /* primary text and icons */
+@define-color fg_dim      rgba(134, 162, 172, 0.85);
+@define-color ink         #00141a; /* text on an accent fill */
 
-@define-color state-warn #e8b86d;
-/* amber warning */
-@define-color state-crit #e06c75;
-/* red critical */
-@define-color state-ok #7ec88a;
-/* green good */
+@define-color accent      #35c5b9; /* cyan, vivid */
+@define-color accent_soft rgba(53, 197, 185, 0.16);
+@define-color ok          #a3bb00; /* green, vivid */
+@define-color ok_dim      rgba(163, 187, 0, 0.45); /* the pulse's low point */
+@define-color warn        #dba600; /* yellow, vivid */
+@define-color crit        #ff6d6b; /* red, vivid */
 
-/* ── Global Reset & Base ────────────────────────────────────────────────── */
+@define-color surface     rgba(0, 20, 26, 0.82);
+
 * {
-    font-family: "Inter", "Geist Nerd Font", monospace;
-    font-size: 12px;
-    font-weight: 500;
-    border: none;
-    border-radius: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
+  font-family: "JetBrainsMono Nerd Font", "Noto Sans Arabic", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
 }
 
-/* ── Bar Window ─────────────────────────────────────────────────────────── */
 window#waybar {
-    background: @bg-base;
-    color: @fg-primary;
-    /* Subtle bottom border as a visual anchor */
-    border-bottom: 1px solid rgba(147, 206, 233, 0.08);
+  background: transparent;
+  color: @fg;
 }
 
-/* ── Module Section Containers ──────────────────────────────────────────── */
-.modules-left,
-.modules-center,
-.modules-right {
-    padding: 0 6px;
+/* ---- the three capsules -------------------------------------------------
+   group/left is styled as #left (the part after the slash). Both spellings
+   are listed so a different Waybar version cannot silently drop the rule. */
+#left,
+#group-left,
+#center,
+#group-center,
+#right,
+#group-right {
+  background: @surface;
+  border-radius: 14px;
+  margin: 3px 6px;
+  padding: 0 3px;
 }
 
-/* ── Base Module Style ──────────────────────────────────────────────────── */
-/* Every module gets this as a foundation */
-.module {
-    color: @fg-secondary;
-    padding: 0 10px;
-    /* Smooth transitions for all state changes */
-    transition: color 0.2s ease, background 0.2s ease;
-}
-
-/* ── Module Islands (grouped bg pills) ─────────────────────────────────── */
-/* The right-side modules share a subtle surface bg to group them visually */
-#tray,
+/* ---- everything inside a capsule is flat -------------------------------- */
+#workspaces,
+#window,
+#clock,
+#idle_inhibitor,
+#mpris,
 #pulseaudio,
 #network,
 #bluetooth,
-#cpu,
+#language,
 #memory,
+#temperature,
+#backlight,
+#disk,
 #battery,
-#language {
-    background: @bg-surface;
-    color: @fg-secondary;
-    padding: 0 10px;
-    margin: 4px 1px;
-    border-radius: 6px;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-
-/* First and last items get asymmetric radius for a pill-group feel */
 #tray {
-    border-radius: 6px 3px 3px 6px;
-    padding: 0 8px;
-    margin-right: 0;
+  background: transparent;
+  color: @fg;
+  padding: 0 7px;
+  margin: 0;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
 }
 
-#language {
-    border-radius: 3px 6px 6px 3px;
-    margin-left: 0;
-}
-
-/* Hover reveals accent color — only where it's meaningful */
-#pulseaudio:hover,
-#network:hover,
-#bluetooth:hover,
-#cpu:hover,
-#memory:hover,
-#battery:hover {
-    background: @bg-elevated;
-    color: @fg-primary;
-}
-
-/* ── Distro Badge ───────────────────────────────────────────────────────── */
-#custom-distro {
-    color: @accent-ice;
-    font-size: 14px;
-    padding: 0 12px 0 8px;
-    margin: 4px 4px 4px 0;
-    background: @bg-surface;
-    border-radius: 6px;
-    transition: color 0.2s ease, background 0.2s ease;
-}
-
-#custom-distro:hover {
-    color: @accent-glow;
-    background: @bg-elevated;
-}
-
-/* ── Workspaces ─────────────────────────────────────────────────────────── */
+/* ---- workspaces: number plus window icons ------------------------------- */
 #workspaces {
-    background: @bg-surface;
-    border-radius: 6px;
-    margin: 4px 4px;
-    padding: 0 4px;
+  padding: 0 2px;
 }
 
 #workspaces button {
-    color: @fg-muted;
-    font-size: 11px;
-    padding: 0 5px;
-    margin: 0 1px;
-    border-radius: 4px;
-    transition: color 0.2s ease, background 0.15s ease;
-    /* Override any OS-level button shadows */
-    box-shadow: none;
-    text-shadow: none;
-    background: transparent;
+  background: transparent;
+  color: @fg_dim;
+  padding: 0 6px;
+  margin: 3px 1px;
+  border-radius: 9px;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out,
+    padding 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Active workspace — ice-blue dot, subtle bg */
 #workspaces button.active {
-    color: @accent-ice;
-    background: rgba(147, 206, 233, 0.1);
-    font-size: 13px;
-    /* slightly larger active dot */
+  background: @accent;
+  color: @ink;
+  padding: 0 9px;
+  font-weight: 700;
 }
 
-/* Hover workspace */
 #workspaces button:hover {
-    color: @accent-dim;
-    background: rgba(147, 206, 233, 0.06);
+  background: @accent_soft;
+  color: @fg;
 }
 
-/* Urgent workspace — amber pulse */
 #workspaces button.urgent {
-    color: @state-warn;
-    animation: urgent-pulse 1s ease-in-out infinite;
+  color: @crit;
 }
 
-@keyframes urgent-pulse {
-
-    0% {}
-
-    100% {
-        color: @state-warn;
-    }
-
-    50% {
-        color: rgba(232, 184, 109, 0.4);
-    }
-}
-
-/* ── Active Window Title ────────────────────────────────────────────────── */
+/* ---- focused window ----------------------------------------------------- */
 #window {
-    color: @fg-secondary;
-    font-size: 11px;
-    padding: 0 10px;
-    margin: 4px 0;
-    /* No background — floats freely to the right of workspaces */
-    background: transparent;
-    letter-spacing: 0.03em;
+  color: @fg;
+  padding: 0 9px 0 5px;
 }
 
-/* Highlight the window title on hover for readability */
-#window:hover {
-    color: @fg-secondary;
+/* ---- sleep / awake, flush against the clock ----------------------------- */
+#idle_inhibitor {
+  padding: 0 2px 0 9px;
+  font-size: 12px;
 }
 
-/* When no window is active (showing "desktop") */
-#window.empty {
-    color: @fg-muted;
-    font-style: italic;
+#idle_inhibitor.activated {
+  color: @accent;
 }
 
-/* ── Clock ──────────────────────────────────────────────────────────────── */
+#idle_inhibitor.deactivated {
+  color: @fg_dim;
+}
+
 #clock {
-    color: @accent-ice;
-    font-weight: 500;
-    font-size: 12px;
-    letter-spacing: 0.05em;
-    padding: 0 16px;
-    /* Subtle glow — the clock is the bar's heartbeat */
-    text-shadow: 0 0 12px rgba(147, 206, 233, 0.25);
-    transition: color 0.2s ease;
+  padding: 0 10px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: @fg;
 }
 
-#clock:hover {
-    color: @accent-glow;
+/* ---- media and audio ---------------------------------------------------- */
+/* mpris has no idle class and keeps its box with no player, so it gets a
+   smaller padding than the rest */
+#mpris {
+  padding: 0 4px;
+  color: @fg_dim;
 }
 
-/* ── Pulseaudio / Audio ─────────────────────────────────────────────────── */
-#pulseaudio {
-    color: @fg-secondary;
-}
-
-/* Muted state — dimmed and desaturated */
 #pulseaudio.muted {
-    color: @fg-muted;
+  color: @fg_dim;
+}
+/* The mic is dim until it is muted, which is the only state the module can
+   report. There is no "in use" class, so dim is the resting look. */
+#pulseaudio.microphone {
+  color: @fg_dim;
 }
 
-/* Active output (headphones connected) */
-#pulseaudio.sink-audio,
-#pulseaudio.source-audio {
-    color: @accent-dim;
+#pulseaudio.microphone.source-muted {
+  color: @crit;
 }
 
-/* ── Network ────────────────────────────────────────────────────────────── */
-#network {
-    color: @fg-secondary;
-}
-
-#network.wifi {
-    color: @fg-secondary;
-}
-
-#network.ethernet {
-    color: @state-ok;
-}
-
-/* Disconnected — muted red hint */
+/* ---- network and bluetooth --------------------------------------------- */
 #network.disconnected,
 #network.disabled {
-    color: @fg-muted;
+  color: @crit;
 }
 
-/* ── Bluetooth ──────────────────────────────────────────────────────────── */
-#bluetooth {
-    color: @fg-muted;
+#bluetooth.off,
+#bluetooth.disabled,
+#bluetooth.no-controller {
+  color: @fg_dim;
 }
 
-/* Connected device — subtle ice-blue */
-#bluetooth.connected {
-    color: @accent-dim;
-}
-
-/* ── CPU ────────────────────────────────────────────────────────────────── */
-#cpu {
-    color: @fg-secondary;
-    font-family: "JetBrainsMono Nerd Font", monospace;
-}
-
-/* Warn when CPU spikes */
-#cpu.high {
-    color: @state-warn;
-}
-
-
-/* ── Memory ─────────────────────────────────────────────────────────────── */
-#memory {
-    color: @fg-secondary;
-}
-
-#memory.warning {
-    color: @state-warn;
-}
-
-#memory.critical {
-    color: @state-crit;
-}
-
-/* ── Battery ────────────────────────────────────────────────────────────── */
-#battery {
-    color: @fg-secondary;
-}
-
-#battery.charging,
-#battery.plugged {
-    color: @state-ok;
-}
-
-#battery.full {
-    color: @state-ok;
-}
-
-#battery.warning:not(.charging) {
-    color: @state-warn;
-}
-
-#battery.critical:not(.charging) {
-    color: @state-crit;
-    /* Subtle pulse at critical level — not annoying, just present */
-    animation: battery-critical 2s ease-in-out infinite;
-}
-
-@keyframes battery-critical {
-
-    0% {}
-
-    50% {
-        color: rgba(224, 108, 117, 0.5);
-    }
-
-    100% {
-        color: @state-crit;
-    }
-
-}
-
-/* ── Language / Keyboard ────────────────────────────────────────────────── */
+/* ---- keyboard layout ----------------------------------------------------
+   EN stays quiet, AR turns cyan so you notice the layout before you type. */
 #language {
-    color: @fg-muted;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+  color: @fg_dim;
+  font-size: 10px;
+  font-weight: 700;
 }
 
-#language:hover {
-    color: @accent-dim;
-    background: @bg-elevated;
+#language.ar,
+#language.ara {
+  color: @accent;
 }
 
-/* ── System Tray ────────────────────────────────────────────────────────── */
-#tray {
-    color: @fg-muted;
+/* ---- drawer ------------------------------------------------------------- */
+#sys .sys-child {
+  padding: 0 7px;
+  margin: 0;
+  background: transparent;
+  color: @fg;
 }
 
-/* Tray icons spacing */
-#tray>.passive {
-    -gtk-icon-effect: dim;
+#memory {
+  color: @fg_dim;
 }
 
-#tray>.needs-attention {
-    -gtk-icon-effect: highlight;
-    color: @state-warn;
+#temperature {
+  color: @fg_dim;
 }
 
-/* ── Tooltips ───────────────────────────────────────────────────────────── */
+#temperature.warning {
+  color: @warn;
+}
+
+#temperature.critical {
+  color: @crit;
+  font-weight: 700;
+}
+
+#backlight {
+  color: @fg_dim;
+}
+
+#disk {
+  color: @fg_dim;
+}
+
+/* ---- battery: colour carries the meaning --------------------------------
+   A charging battery breathes between two greens, 2.6s, forever. GTK runs
+   this as a real animation: @keyframes plus the longhand properties, which
+   is why the animation name has to match exactly. */
+@keyframes charge-pulse {
+  0% {
+    color: @ok;
+  }
+  50% {
+    color: @ok_dim;
+  }
+  100% {
+    color: @ok;
+  }
+}
+
+#battery {
+  color: @fg;
+}
+
+#battery.warning {
+  color: @warn;
+}
+
+#battery.critical {
+  color: @crit;
+  font-weight: 700;
+}
+
+#battery.charging {
+  color: @ok;
+  animation-name: charge-pulse;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+#battery.plugged {
+  color: @ok;
+}
+
+/* ---- tray --------------------------------------------------------------- */
+
+#tray menu {
+  background: @bg_high;
+  color: @fg;
+  border: 1px solid @border;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+#tray menu menuitem:hover {
+  background: @accent;
+  color: @ink;
+  font-weight: 700;
+}
+
+#tray menu menuitem {
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+#tray menu separator {
+  background: @border;
+  min-height: 1px;
+  margin: 3px 4px;
+}
+
+/* ---- tooltips ----------------------------------------------------------- */
 tooltip {
-    background: @bg-overlay;
-    color: @fg-primary;
-    border: 1px solid rgba(147, 206, 233, 0.15);
-    border-radius: 8px;
-    padding: 4px 0;
+  background: @bg_high;
+  border: 1px solid @border;
+  border-radius: 10px;
+  padding: 6px 9px;
 }
 
 tooltip label {
-    padding: 2px 10px;
-    font-size: 11px;
-}
-
-/* ── Context Menus (tray right-click etc.) ──────────────────────────────── */
-menu {
-    background: @bg-overlay;
-    color: @fg-primary;
-    border: 1px solid rgba(147, 206, 233, 0.12);
-    border-radius: 8px;
-    padding: 4px 0;
-}
-
-menu menuitem {
-    padding: 5px 14px;
-    transition: background 0.15s ease, color 0.15s ease;
-}
-
-menu menuitem:hover {
-    background: rgba(147, 206, 233, 0.1);
-    color: @accent-glow;
-}
-
-menu separator {
-    background: rgba(147, 206, 233, 0.08);
-    margin: 3px 8px;
-    min-height: 1px;
-}
-
-/* ── Fade-in animation for popups ───────────────────────────────────────── */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-tooltip,
-menu {
-    animation: fadeIn 0.15s ease-out forwards;
+  color: @fg;
+  font-size: 11px;
 }
