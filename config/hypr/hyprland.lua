@@ -85,8 +85,8 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 -- Electron
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
--- GPU AMD
-hl.env("WLR_DRM_DEVICES,$HOME/.config/hypr/intelCard", "$HOME/.config/hypr/amdCard")
+-- GPU intel
+hl.env("AQ_DRM_DEVICES", "/home/akira/hyprdots/config/hypr/intelCard")
 -- ==========================================
 -- LOOK AND FEEL
 -- ==========================================
